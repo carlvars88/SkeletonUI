@@ -24,10 +24,9 @@
 
 ## Features
 
-- ✅ One-line API — `.skeleton(isLoading: viewModel.isLoading)`
+- ✅ One-line API — `.skeleton(active: viewModel.isLoading)`
 - ✅ Three shapes: rectangle, circle, capsule
 - ✅ Smooth shimmer animation with customizable speed and colors
-- ✅ Respects Reduce Motion accessibility setting
 - ✅ Animates gracefully in and out
 - ✅ Zero dependencies — pure SwiftUI
 - ✅ iOS 16+, macOS 13+, tvOS 16+, watchOS 9+, visionOS 1+
@@ -69,15 +68,15 @@ struct ProfileView: View {
                 .resizable()
                 .frame(width: 48, height: 48)
                 .clipShape(Circle())
-                .skeleton(isLoading: isLoading, shape: .circle)
+                .skeleton(active: isLoading, config: SkeletonConfiguration(shape: .circle))
 
             VStack(alignment: .leading, spacing: 6) {
                 // Text skeletons
                 Text("John Appleseed")
-                    .skeleton(isLoading: isLoading)
+                    .skeleton(active: isLoading)
 
                 Text("iOS Developer")
-                    .skeleton(isLoading: isLoading)
+                    .skeleton(active: isLoading)
             }
         }
     }
@@ -92,23 +91,25 @@ struct ProfileView: View {
 
 ```swift
 Text("Article Title")
-    .skeleton(isLoading: isLoading)
+    .skeleton(active: isLoading)
 ```
 
 ### Shapes
 
+Shapes are set via `SkeletonConfiguration`, not as a separate parameter:
+
 ```swift
 // Profile picture
 AsyncImage(url: url)
-    .skeleton(isLoading: isLoading, shape: .circle)
+    .skeleton(active: isLoading, config: SkeletonConfiguration(shape: .circle))
 
 // Card
 CardView()
-    .skeleton(isLoading: isLoading, shape: .rectangle(cornerRadius: 16))
+    .skeleton(active: isLoading, config: SkeletonConfiguration(shape: .rectangle(cornerRadius: 16)))
 
 // Badge
 Text("Swift")
-    .skeleton(isLoading: isLoading, shape: .capsule)
+    .skeleton(active: isLoading, config: SkeletonConfiguration(shape: .capsule))
 ```
 
 ### Custom Colors
@@ -117,20 +118,11 @@ Text("Swift")
 let brandedConfig = SkeletonConfiguration(
     baseColor: .purple.opacity(0.12),
     highlightColor: .purple.opacity(0.25),
-    animationDuration: 1.2
+    speed: 1.2
 )
 
 Text("Branded content")
-    .skeleton(isLoading: isLoading, config: brandedConfig)
-```
-
-### Accessibility
-
-Automatically disables animation when the user enables "Reduce Motion":
-
-```swift
-Text("Accessible content")
-    .skeletonAccessible(isLoading: isLoading)
+    .skeleton(active: isLoading, config: brandedConfig)
 ```
 
 ### Building a Full Screen Skeleton
@@ -143,7 +135,7 @@ struct ArticleListView: View {
         List {
             ForEach(viewModel.isLoading ? placeholders : viewModel.articles) { item in
                 ArticleRow(article: item)
-                    .skeleton(isLoading: viewModel.isLoading)
+                    .skeleton(active: viewModel.isLoading)
             }
         }
         .task { await viewModel.load() }
@@ -159,22 +151,12 @@ struct ArticleListView: View {
 
 ## API Reference
 
-### `View.skeleton(isLoading:shape:config:)`
+### `View.skeleton(active:config:)`
 
 ```swift
 func skeleton(
-    isLoading: Bool,
-    shape: SkeletonShape = .rectangle(cornerRadius: 8),
+    active: Bool,
     config: SkeletonConfiguration = .default
-) -> some View
-```
-
-### `View.skeletonAccessible(isLoading:shape:)`
-
-```swift
-func skeletonAccessible(
-    isLoading: Bool,
-    shape: SkeletonShape = .rectangle(cornerRadius: 8)
 ) -> some View
 ```
 
@@ -190,12 +172,12 @@ func skeletonAccessible(
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `baseColor` | `Color` | `systemGray5` | Base fill color |
-| `highlightColor` | `Color` | `systemGray4` | Shimmer highlight |
-| `animationDuration` | `Double` | `1.5` | Seconds per sweep |
-| `isAnimated` | `Bool` | `true` | Enable/disable animation |
+| `baseColor` | `Color` | `.gray.opacity(0.3)` | Base fill color |
+| `highlightColor` | `Color` | `.gray.opacity(0.1)` | Shimmer highlight |
+| `speed` | `Double` | `1.5` | Seconds per shimmer sweep |
+| `shape` | `SkeletonShape` | `.rectangle(cornerRadius: 8)` | Shape the skeleton is clipped to |
 
-**Presets:** `.default`, `.reducedMotion`
+**Presets:** `.default`
 
 ---
 

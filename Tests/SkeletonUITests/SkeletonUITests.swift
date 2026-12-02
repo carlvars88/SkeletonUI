@@ -6,28 +6,34 @@ final class SkeletonUITests: XCTestCase {
 
     // MARK: - SkeletonConfiguration Tests
 
-    func test_defaultConfiguration_hasExpectedDuration() {
+    func test_defaultConfiguration_hasExpectedSpeed() {
         let config = SkeletonConfiguration.default
-        XCTAssertEqual(config.animationDuration, 1.5)
+        XCTAssertEqual(config.speed, 1.5)
     }
 
-    func test_defaultConfiguration_isAnimated() {
-        let config = SkeletonConfiguration.default
-        XCTAssertTrue(config.isAnimated)
+    func test_defaultConfiguration_hasRectangleShape() {
+        guard case .rectangle(let radius) = SkeletonConfiguration.default.shape else {
+            XCTFail("Expected default shape to be .rectangle")
+            return
+        }
+        XCTAssertEqual(radius, 8)
     }
 
-    func test_reducedMotionConfiguration_isNotAnimated() {
-        let config = SkeletonConfiguration.reducedMotion
-        XCTAssertFalse(config.isAnimated)
-    }
-
-    func test_customConfiguration_respectsCustomDuration() {
+    func test_customConfiguration_respectsCustomSpeed() {
         let config = SkeletonConfiguration(
             baseColor: .red,
             highlightColor: .orange,
-            animationDuration: 2.5
+            speed: 2.5
         )
-        XCTAssertEqual(config.animationDuration, 2.5)
+        XCTAssertEqual(config.speed, 2.5)
+    }
+
+    func test_customConfiguration_respectsCustomShape() {
+        let config = SkeletonConfiguration(shape: .circle)
+        guard case .circle = config.shape else {
+            XCTFail("Expected .circle shape")
+            return
+        }
     }
 
     // MARK: - SkeletonShape Tests

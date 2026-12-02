@@ -9,21 +9,22 @@ public struct SkeletonConfiguration: Sendable {
     public let highlightColor: Color
     /// The duration of one full shimmer cycle in seconds.
     public let speed: Double
-    /// The corner radius applied to the skeleton shapes.
-    public let cornerRadius: CGFloat
+    
+    public let shape: SkeletonShape
     
     /// Creates a custom skeleton configuration.
     public init(
         baseColor: Color = .gray.opacity(0.3),
         highlightColor: Color = .gray.opacity(0.1),
         speed: Double = 1.5,
-        cornerRadius: CGFloat = 8
+        shape: SkeletonShape = .rectangle(cornerRadius: 8)
     ) {
         self.baseColor = baseColor
         self.highlightColor = highlightColor
         self.speed = speed
-        self.cornerRadius = cornerRadius
+        self.shape = shape
     }
+    
     
     /// The standard ErsanQ skeleton style.
     public static let `default` = SkeletonConfiguration()
